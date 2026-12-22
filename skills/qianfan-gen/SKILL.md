@@ -4,7 +4,8 @@ description: "通过千帆 CLI（qianfan +gen）用文本提示词生成图像�
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan +gen --help"
   install:
     - kind: npm

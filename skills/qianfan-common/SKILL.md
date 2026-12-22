@@ -4,7 +4,8 @@ description: "千帆 CLI（qianfan 命令）的通用操作规则，供所有 qi
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan --help"
   install:
     - kind: npm
@@ -36,7 +37,7 @@ qianfan --version
 
 | 命令 | 说明 | 对应 skill |
 | --- | --- | --- |
-| `qianfan auth login` / `status` / `logout` | 浏览器登录、查看本地凭证状态、清理登录态 | qianfan-auth |
+| `qianfan auth login [--no-browser]` / `status` / `logout` | 登录（默认浏览器授权；`--no-browser` 在另一台设备授权后粘贴授权码）、查看本地凭证状态、清理登录态 | qianfan-auth |
 | `qianfan profile list` / `show` / `use` / `set-default` | 套餐查看切换与默认模型绑定 | qianfan-profile |
 | `qianfan models list` | 列出可绑定模型 | qianfan-models |
 | `qianfan +chat <prompt>` | 文本推理，支持 `--stream` | qianfan-chat |
@@ -54,7 +55,7 @@ qianfan --version
 ## Agent 快速执行顺序
 
 1. 不确定认证状态时先 `qianfan auth status --format json`，`configured=false` 即未登录
-2. 需要凭证的命令（`profile use` / `profile set-default` / `models list` / `+chat` / `+embedding` / `+gen` / `+video` / `service usage` / `endpoint *` / `doctor`）在未登录时一律先引导用户本地执行 `qianfan auth login`
+2. 需要凭证的命令（`profile use` / `profile set-default` / `models list` / `+chat` / `+embedding` / `+gen` / `+video` / `service usage` / `endpoint *` / `doctor`）在未登录时一律先引导用户本地执行 `qianfan auth login`（当前机器没有浏览器时，如 SSH / 远程开发机，改用 `qianfan auth login --no-browser`）
 3. 业务命令统一带 `--format json`，只消费 CLI 的结构化输出
 4. 报错先按 `code` 分类（见 `references/error-codes.md`），把 `suggestion` 转达用户，不要原样重试同一条失败命令
 5. 涉及本地写入的命令先 `--dry-run --format json` 展示计划，得到用户确认后再 `--yes`

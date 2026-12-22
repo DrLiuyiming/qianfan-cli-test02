@@ -4,7 +4,8 @@ description: "通过千帆 CLI（qianfan +embedding）把一段或多段文本�
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan +embedding --help"
   install:
     - kind: npm

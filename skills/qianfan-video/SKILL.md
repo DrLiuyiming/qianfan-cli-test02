@@ -4,7 +4,8 @@ description: "通过千帆 CLI（qianfan +video）生成视频：异步任务，
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan +video --help"
   install:
     - kind: npm

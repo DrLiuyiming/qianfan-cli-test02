@@ -4,7 +4,8 @@ description: "千帆 CLI 套餐（profile）与默认模型绑定管理：列出
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan profile --help"
   install:
     - kind: npm

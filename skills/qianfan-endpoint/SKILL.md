@@ -4,7 +4,8 @@ description: "管理千帆自定义服务接入点（qianfan endpoint）：查�
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan endpoint --help"
   install:
     - kind: npm

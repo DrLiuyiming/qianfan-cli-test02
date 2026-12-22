@@ -4,7 +4,8 @@ description: "查询千帆服务调用统计（qianfan service usage）：按模
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan service usage --help"
   install:
     - kind: npm

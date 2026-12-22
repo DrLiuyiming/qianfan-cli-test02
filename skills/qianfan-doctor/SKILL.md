@@ -4,7 +4,8 @@ description: "千帆 CLI 体检（qianfan doctor）：一次性检查配置、�
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan doctor --help"
   install:
     - kind: npm

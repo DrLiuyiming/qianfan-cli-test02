@@ -63,7 +63,7 @@ qianfan +connect
 
 安装期开关：`QIANFAN_SKIP_POSTINSTALL=1` 跳过平台二进制下载（离线环境使用）。
 
-当前发布版本支持 macOS 与 Windows（x64 / arm64）。
+当前发布版本支持 macOS、Linux 与 Windows（x64 / arm64）。
 
 ## 一次完整任务可以这样开始
 
@@ -203,6 +203,13 @@ qianfan auth login
 ```
 
 登录后 CLI 会自动完成身份、套餐 profile 与 API Key 配置，你不需要手动复制密钥。
+
+在没有浏览器的机器上（SSH、远程开发机），使用无浏览器登录：CLI 会打印一条授权链接，在另一台可信设备的浏览器中
+打开并确认授权，再把授权页上显示的整串授权码粘贴回终端。
+
+```shell
+qianfan auth login --no-browser
+```
 
 ```shell
 qianfan auth status

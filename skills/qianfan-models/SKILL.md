@@ -4,7 +4,8 @@ description: "查询当前千帆账号可绑定的模型列表（qianfan models 
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan models --help"
   install:
     - kind: npm

@@ -4,7 +4,8 @@ description: "通过千帆 CLI（qianfan +chat）调用文本推理模型，支�
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan +chat --help"
   install:
     - kind: npm

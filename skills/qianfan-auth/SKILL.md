@@ -1,10 +1,11 @@
 ---
 name: qianfan-auth
-description: "千帆 CLI 认证管理：浏览器 OAuth2/OIDC + PKCE 登录（STS 签发临时凭证）、查看本地凭证状态、清理登录态。当用户要初始化千帆凭证、排查鉴权问题、查看当前登录账号，或任何 qianfan 命令返回 CREDENTIAL_NOT_FOUND / AUTH_FAILED / LOGIN_FAILED / ALREADY_LOGGED_IN 时使用。触发词：千帆登录、登出、浏览器授权、认证状态、qianfan auth。反触发：用户想换套餐或绑定默认模型时转 qianfan-profile；想查为什么推理不通的完整体检转 qianfan-doctor。"
+description: "千帆 CLI 认证管理：浏览器 OAuth2/OIDC + PKCE 登录（STS 签发临时凭证）、无浏览器登录（--no-browser，在另一台设备授权后粘贴授权码）、查看本地凭证状态、清理登录态。当用户要初始化千帆凭证、排查鉴权问题、查看当前登录账号，或任何 qianfan 命令返回 CREDENTIAL_NOT_FOUND / AUTH_FAILED / LOGIN_FAILED / ALREADY_LOGGED_IN 时使用。触发词：千帆登录、登出、浏览器授权、无浏览器登录、远程服务器登录、SSH 登录、认证状态、qianfan auth。反触发：用户想换套餐或绑定默认模型时转 qianfan-profile；想查为什么推理不通的完整体检转 qianfan-doctor。"
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan auth --help"
   install:
     - kind: npm
@@ -30,12 +31,13 @@ metadata:
 | --- | --- |
 | `qianfan auth status [--format json]` | 只读查看本地凭证状态，不发网络请求 |
 | `qianfan auth login [--dry-run] [--yes] [--format json]` | 浏览器登录并落盘临时凭证，需用户本地终端执行 |
+| `qianfan auth login --no-browser` | 无浏览器登录：打印授权链接，用户在另一台可信设备的浏览器授权后，把页面上的整串授权码粘贴回终端 |
 | `qianfan auth logout [--dry-run] [--yes] [--format json]` | 清空当前账号的全部本地登录痕迹 |
 
 ## Agent 快速执行顺序
 
 1. `qianfan auth status --format json` 判断登录态：`configured=false` 即未登录
-2. 未登录 → 提示用户在**本地终端**执行 `qianfan auth login`（Agent 无法代做浏览器授权）
+2. 未登录 → 提示用户在**本地终端**执行 `qianfan auth login`（Agent 无法代做浏览器授权）；机器上没有浏览器（SSH / 远程开发机）时改用 `qianfan auth login --no-browser`
 3. 返回 `ALREADY_LOGGED_IN` → 先 `qianfan auth logout`（走确认门）再登录
 4. 登录后如需切套餐或绑定模型，转 [qianfan-profile](../qianfan-profile/SKILL.md)
 
@@ -74,6 +76,21 @@ profile 并把当前 profile 设为 `platform`。三处写入任一步失败会�
 - 登录态由 refresh token 维持：STS 凭证临期或失效时 CLI 自动静默续期，用户无需重复浏览器登录；
   续期也失败才返回 `CREDENTIAL_NOT_FOUND`。
 
+### 无浏览器登录（SSH / 远程开发机）
+
+```bash
+qianfan auth login --no-browser
+```
+
+适用于 CLI 所在机器打不开浏览器、也收不到本机回调的场景。CLI 不再打开浏览器，而是打印一条授权链接并等待：
+
+1. 把链接复制到**另一台可信设备**的浏览器中打开，核对客户端与登录身份后确认授权；
+2. 复制授权页上显示的**整串授权码**，粘贴回原终端并回车。授权码只在签发后短时间内有效且只能用一次，复制后请立即粘贴；
+3. 直接回车或 Ctrl-C 即取消登录，不会留下任何本地状态。
+
+登录成功后的本地状态、自动续期与浏览器登录完全一致，后续无需再次粘贴。粘贴内容不完整、不是本次登录页面的授权码
+（`state` 校验失败）或授权码已过期时返回 `LOGIN_FAILED`，按提示重新执行命令生成新链接即可，不要反复提交旧授权码。
+
 ## 登出（受保护）
 
 ```bash
@@ -96,6 +113,7 @@ qianfan auth logout --yes                     # 用户确认后执行
 | 用户怎么说 | 走哪个命令/skill |
 | --- | --- |
 | "登录千帆 / 我要授权 / 帮我登录" | `qianfan auth login`（提示用户本地执行） |
+| "服务器上没有浏览器怎么登录 / SSH 登录" | `qianfan auth login --no-browser`（提示用户在终端执行并回填授权码） |
 | "我登录了吗 / 当前是哪个账号 / 认证状态" | `qianfan auth status --format json` |
 | "换个账号 / 切账号" | 先 `auth logout` 再 `auth login` |
 | "退出登录 / 清理本地凭证" | `qianfan auth logout`（先 dry-run） |

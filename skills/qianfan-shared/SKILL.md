@@ -4,7 +4,8 @@ description: "千帆 CLI 面向 Agent 集成的顶层定位与安全底线：能
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan --help"
   install:
     - kind: npm

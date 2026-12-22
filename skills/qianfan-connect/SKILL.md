@@ -4,7 +4,8 @@ description: "把 qianfan CLI 内嵌的 qianfan-* Agent 技能包安装到本机
 license: Apache-2.0
 metadata:
   requires:
-    bins: ["qianfan"]
+    bins:
+      - qianfan
   cliHelp: "qianfan +connect --help"
   install:
     - kind: npm

@@ -31,8 +31,9 @@ hint: 前往 API Key 管理页生成 API Key 后重新执行 qianfan profile use
   → 提示用户执行 `qianfan auth login`。
 - `ALREADY_LOGGED_IN`：已有账号处于登录状态（CLI 同时只支持一个登录账号）→ 先执行 `qianfan auth logout`
   再执行 `qianfan auth login`；退出码 8。
-- `LOGIN_FAILED`：浏览器登录未完成或回调/ID Token 校验失败 → 提示用户在本地终端重新执行
-  `qianfan auth login` 并在浏览器中完成授权。
+- `LOGIN_FAILED`：登录未完成——浏览器授权未完成、回调/ID Token 校验失败，或 `--no-browser` 模式下粘贴的
+  授权码不完整、`state` 不匹配、已过期 → 提示用户在本地终端重新执行 `qianfan auth login`（无浏览器环境加
+  `--no-browser`，并复制本次登录页面上显示的完整授权码，不要反复提交旧授权码）。
 - `AUTH_FAILED`：签名失败或无权限（含 `AccessDenied`、`SignatureDoesNotMatch`）→ CLI 已在取 API Key 时
   强制续期并重试过一次；仍失败说明会话彻底失效或账号缺少权限，需重新登录或检查账号权限。
 - `IAM_ERROR`：IAM 接口返回错误 → 结合 `message`/`request_id` 排查，必要时重新登录。
