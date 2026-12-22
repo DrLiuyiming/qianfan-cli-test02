@@ -211,6 +211,9 @@ qianfan auth login
 qianfan auth login --no-browser
 ```
 
+登录成功后如提示尚未签署千帆使用协议，在任意可信设备打开提示中的地址完成签署即可——无需重新登录、
+无需重跑本命令，签署后直接执行千帆命令（执行前会自动校验签署状态）。
+
 ```shell
 qianfan auth status
 qianfan auth logout

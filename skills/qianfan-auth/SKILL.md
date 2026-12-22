@@ -31,14 +31,14 @@ metadata:
 | --- | --- |
 | `qianfan auth status [--format json]` | 只读查看本地凭证状态，不发网络请求 |
 | `qianfan auth login [--dry-run] [--yes] [--format json]` | 浏览器登录并落盘临时凭证，需用户本地终端执行 |
-| `qianfan auth login --no-browser` | 无浏览器登录：打印授权链接，用户在另一台可信设备的浏览器授权后，把页面上的整串授权码粘贴回终端 |
+| `qianfan auth login --no-browser` | 无浏览器登录：打印授权链接，用户在另一台可信设备的浏览器授权后，把页面上的整串授权码粘贴回终端；登录成功但协议未签署时只打印签署地址提示（不报错） |
 | `qianfan auth logout [--dry-run] [--yes] [--format json]` | 清空当前账号的全部本地登录痕迹 |
 
 ## Agent 快速执行顺序
 
 1. `qianfan auth status --format json` 判断登录态：`configured=false` 即未登录
 2. 未登录 → 提示用户在**本地终端**执行 `qianfan auth login`（Agent 无法代做浏览器授权）；机器上没有浏览器（SSH / 远程开发机）时改用 `qianfan auth login --no-browser`
-3. 返回 `ALREADY_LOGGED_IN` → 先 `qianfan auth logout`（走确认门）再登录
+3. 返回 `ALREADY_LOGGED_IN` → 先看 `message`：提示"无需重新登录"说明登录态健康——已签署协议就直接使用千帆命令，未签署则按 `suggestion` 里的地址让用户去签署（**不要**引导 logout，会清掉健康登录态）；确需更换账号才 `qianfan auth logout`（走确认门）再登录
 4. 登录后如需切套餐或绑定模型，转 [qianfan-profile](../qianfan-profile/SKILL.md)
 
 ## 查看认证状态
@@ -65,7 +65,8 @@ profile 并把当前 profile 设为 `platform`。三处写入任一步失败会�
 随后 CLI 尝试**为 platform 套餐准备永久 API Key**并写入本地缓存；准备失败不影响登录，首次使用时再在线
 获取。登录失败返回 `LOGIN_FAILED`。
 
-- **同时只支持一个登录账号**：已有登录态时执行 `auth login` 直接返回 `ALREADY_LOGGED_IN`，浏览器都不会
+- **同时只支持一个登录账号**：已有登录态时执行 `auth login` 直接返回 `ALREADY_LOGGED_IN`（提示按协议签署状态
+  区分"无需重新登录"与"去签署"，见上文 Agent 快速执行顺序第 3 条），浏览器都不会
   打开（`--dry-run` 也会如实报出该冲突）。换账号必须先 `qianfan auth logout`。
 - **本地账号名取自 ID Token 的 `principal_id`**（不再是固定的 `default`），`auth status` 的 `account`
   就是它；凭证、会话、API Key 缓存都按这个名字分目录存放，因此不同身份的本地状态不会互相覆盖。
@@ -90,6 +91,9 @@ qianfan auth login --no-browser
 
 登录成功后的本地状态、自动续期与浏览器登录完全一致，后续无需再次粘贴。粘贴内容不完整、不是本次登录页面的授权码
 （`state` 校验失败）或授权码已过期时返回 `LOGIN_FAILED`，按提示重新执行命令生成新链接即可，不要反复提交旧授权码。
+
+登录成功但账号尚未签署千帆使用协议时，命令**不会报错**，只打印一行提示给出签署地址；用户在任意可信设备完成签署后
+无需重新登录、无需重跑本命令，直接执行千帆命令即可（执行前会自动校验签署状态）。
 
 ## 登出（受保护）
 

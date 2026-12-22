@@ -29,8 +29,13 @@ hint: 前往 API Key 管理页生成 API Key 后重新执行 qianfan profile use
 
 - `CREDENTIAL_NOT_FOUND`：未登录、本地密钥不可读，或登录已过期且用 refresh token 续期失败
   → 提示用户执行 `qianfan auth login`。
-- `ALREADY_LOGGED_IN`：已有账号处于登录状态（CLI 同时只支持一个登录账号）→ 先执行 `qianfan auth logout`
-  再执行 `qianfan auth login`；退出码 8。
+- `ALREADY_LOGGED_IN`：已有账号处于登录状态（CLI 同时只支持一个登录账号）→ 先看 `message`：正常重跑
+  `qianfan auth login` 会提示"无需重新登录"（已签署协议时直接使用千帆命令；未签署时按 `suggestion` 去签署，
+  同样不需要重新登录），登录态是健康的、**不要**引导用户 logout；只有更换账号才需要先 `qianfan auth logout`
+  再 `qianfan auth login`。退出码 8。
+- `AGREEMENT_NOT_SIGNED`：账号尚未签署千帆使用协议 → 前往 `suggestion` 给出的控制台地址完成签署。
+  出现位置有两类：内部登录/续期命令的收尾校验（此时登录态已落盘，**无需重新登录**，签署后直接使用千帆命令）
+  与需要千帆服务端资源的指令执行前的拦截（签署后原命令可直接重试）。退出码 9。
 - `LOGIN_FAILED`：登录未完成——浏览器授权未完成、回调/ID Token 校验失败，或 `--no-browser` 模式下粘贴的
   授权码不完整、`state` 不匹配、已过期 → 提示用户在本地终端重新执行 `qianfan auth login`（无浏览器环境加
   `--no-browser`，并复制本次登录页面上显示的完整授权码，不要反复提交旧授权码）。
@@ -76,6 +81,8 @@ hint: 前往 API Key 管理页生成 API Key 后重新执行 qianfan profile use
 | 6 | `OPERATION_CANCELLED` |
 | 7 | `DIAGNOSTICS_FAILED` |
 | 8 | `ALREADY_LOGGED_IN` |
+| 9 | `AGREEMENT_NOT_SIGNED` |
+| 10 | `RATE_LIMIT_EXCEEDED` |
 
 ## 处理原则
 
